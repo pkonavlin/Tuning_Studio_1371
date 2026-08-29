@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тюнинг 1371 — ТЗ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E3B47;
+  --teal:#1B6B78;
+  --teal-soft:#4C8C95;
+  --ice:#EEF6F5;
+  --paper:#FFFFFF;
+  --accent:#D96A3B;
+  --accent-soft:#F1E3DB;
+  --line:#D5E4E2;
+  --text:#0E2B33;
+  --text-mute:#4A6870;
+  --card:#FFFFFF;
+  --tag-bg:#E4F0EF;
+  --chip-bg:#FBF3EF;
+  --chip-text:#B8502A;
+  --shadow:0 1px 2px rgba(14,59,71,.06), 0 8px 24px -12px rgba(14,59,71,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#EAF3F2;
+    --teal:#7FC3CB;
+    --teal-soft:#5C9AA1;
+    --ice:#0A2229;
+    --paper:#0D2A32;
+    --accent:#E2895C;
+    --accent-soft:#2C1E17;
+    --line:#1C3E46;
+    --text:#E4EFEE;
+    --text-mute:#93B2B7;
+    --card:#0F313A;
+    --tag-bg:#123138;
+    --chip-bg:#241A15;
+    --chip-text:#E2895C;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#EAF3F2;
+  --teal:#7FC3CB;
+  --teal-soft:#5C9AA1;
+  --ice:#0A2229;
+  --paper:#0D2A32;
+  --accent:#E2895C;
+  --accent-soft:#2C1E17;
+  --line:#1C3E46;
+  --text:#E4EFEE;
+  --text-mute:#93B2B7;
+  --card:#0F313A;
+  --tag-bg:#123138;
+  --chip-bg:#241A15;
+  --chip-text:#E2895C;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--ice);
+  color:var(--text);
+  font-family:'Public Sans', Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{
+  font-family:'Bricolage Grotesque', Arial, sans-serif;
+  text-wrap:balance;
+  color:var(--ink);
+  margin:0;
+}
+.mono{
+  font-family:'IBM Plex Mono', 'Courier New', monospace;
+}
+a{color:var(--teal);}
+.layout{
+  display:flex;
+  max-width:1180px;
+  margin:0 auto;
+  min-height:100vh;
+}
+nav.rail{
+  width:230px;
+  flex-shrink:0;
+  position:sticky;
+  top:0;
+  align-self:flex-start;
+  height:100vh;
+  padding:36px 20px 36px 28px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  border-right:1px solid var(--line);
+}
+.rail-brand{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.rail-brand .mono{
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.rail-brand strong{
+  font-family:'Bricolage Grotesque', Arial, sans-serif;
+  font-size:19px;
+  color:var(--ink);
+  line-height:1.2;
+}
+.rail-links{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.rail-links a{
+  text-decoration:none;
+  color:var(--text-mute);
+  font-size:13.5px;
+  padding:8px 10px;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  transition:background .15s, color .15s;
+}
+.rail-links a:hover{
+  background:var(--tag-bg);
+  color:var(--ink);
+}
+.rail-links .num{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  color:var(--accent);
+  width:16px;
+}
+.rail-foot{
+  margin-top:auto;
+  font-size:11px;
+  color:var(--text-mute);
+  line-height:1.5;
+}
+main{
+  flex:1;
+  min-width:0;
+  padding:48px 40px 100px 48px;
+}
+section{
+  padding-bottom:64px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:64px;
+  scroll-margin-top:24px;
+}
+section:last-of-type{border-bottom:none;}
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:10px;
+  display:block;
+}
+h2{font-size:28px; margin-bottom:6px;}
+.section-lede{
+  color:var(--text-mute);
+  font-size:14.5px;
+  max-width:60ch;
+  margin-top:8px;
+  line-height:1.55;
+}
+
+/* ---- Hero ---- */
+.hero{
+  padding-bottom:48px;
+}
+.hero h1{
+  font-size:38px;
+  line-height:1.12;
+  max-width:16ch;
+}
+.hero .sub{
+  color:var(--text-mute);
+  font-size:15px;
+  max-width:52ch;
+  margin-top:14px;
+  line-height:1.6;
+}
+.hero-meta{
+  display:flex;
+  gap:22px;
+  margin-top:28px;
+  flex-wrap:wrap;
+}
+.hero-meta div{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  color:var(--text-mute);
+}
+.hero-meta strong{
+  display:block;
+  font-family:'Bricolage Grotesque', Arial, sans-serif;
+  font-size:15px;
+  color:var(--ink);
+  margin-bottom:2px;
+}
+
+/* ---- Facts grid ---- */
+.facts-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  margin-top:28px;
+}
+.fact{
+  background:var(--card);
+  padding:18px 20px;
+}
+.fact .k{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--text-mute);
+  margin-bottom:6px;
+}
+.fact .v{
+  font-size:14.5px;
+  color:var(--text);
+  line-height:1.45;
+}
+.fact .v.accent{color:var(--accent); font-weight:600;}
+
+/* ---- Brandbook ---- */
+.brand-flag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  color:var(--text-mute);
+  background:var(--tag-bg);
+  padding:5px 10px;
+  border-radius:20px;
+  margin-top:10px;
+}
+.swatches{
+  display:flex;
+  gap:14px;
+  margin-top:24px;
+  flex-wrap:wrap;
+}
+.swatch{width:110px;}
+.swatch .chip{
+  height:74px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  margin-bottom:8px;
+}
+.swatch .name{font-size:12px; font-weight:600; color:var(--text);}
+.swatch .hex{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-mute);}
+.brand-notes{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  margin-top:28px;
+}
+.brand-note{
+  background:var(--card);
+  padding:20px 22px;
+}
+.brand-note .t{
+  font-family:'Bricolage Grotesque', Arial, sans-serif;
+  font-size:15px;
+  color:var(--ink);
+  margin-bottom:8px;
+}
+.brand-note ul{
+  margin:0;
+  padding-left:18px;
+  font-size:13.5px;
+  color:var(--text-mute);
+  line-height:1.6;
+}
+.brand-note li{margin-bottom:4px;}
+
+/* ---- Cycle band ---- */
+.cycle{
+  display:flex;
+  margin-top:28px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+}
+.cycle-step{
+  flex:1;
+  background:var(--card);
+  padding:22px 18px;
+  position:relative;
+  border-right:1px solid var(--line);
+}
+.cycle-step:last-child{border-right:none;}
+.cycle-step .n{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  color:var(--accent);
+  margin-bottom:10px;
+}
+.cycle-step h3{font-size:15.5px; margin-bottom:6px;}
+.cycle-step p{
+  font-size:12.5px;
+  color:var(--text-mute);
+  line-height:1.5;
+  margin:0;
+}
+.cycle-arrow{
+  position:absolute;
+  right:-11px;
+  top:22px;
+  color:var(--teal-soft);
+  font-size:16px;
+  z-index:2;
+}
+.cycle-step:last-child .cycle-arrow{display:none;}
+
+/* ---- Theme cards (news) ---- */
+.card-list{display:flex; flex-direction:column; gap:20px; margin-top:28px;}
+.tcard{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px 28px;
+  box-shadow:var(--shadow);
+}
+.tcard-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.tcard-head h3{
+  font-size:19px;
+  max-width:44ch;
+}
+.tag{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  background:var(--tag-bg);
+  color:var(--teal);
+  padding:5px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.tcard .why{
+  font-size:13.5px;
+  color:var(--text-mute);
+  margin-top:10px;
+  line-height:1.55;
+  max-width:70ch;
+}
+.tcard .block-label{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--text-mute);
+  margin:18px 0 8px;
+}
+.tcard ul.thesis{
+  margin:0;
+  padding-left:18px;
+  font-size:13.5px;
+  line-height:1.6;
+  color:var(--text);
+}
+.tcard ul.thesis li{margin-bottom:4px;}
+.chips{display:flex; flex-wrap:wrap; gap:7px;}
+.chip{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11.5px;
+  background:var(--chip-bg);
+  color:var(--chip-text);
+  padding:5px 11px;
+  border-radius:20px;
+}
+.tcard-foot{
+  display:flex;
+  gap:16px;
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px dashed var(--line);
+  flex-wrap:wrap;
+}
+.foot-block{flex:1; min-width:220px;}
+.foot-block .block-label{margin:0 0 6px;}
+.cta-text{
+  font-size:13.5px;
+  color:var(--ink);
+  font-weight:600;
+}
+.cover-brief{
+  font-size:13px;
+  color:var(--text-mute);
+  line-height:1.55;
+}
+
+/* ---- Stories ---- */
+.story-grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:20px;
+  margin-top:28px;
+}
+.scard{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.scard-head{
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.scard-head .n{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11px;
+  color:var(--accent);
+}
+.scard-head h3{font-size:15.5px;}
+.screens{
+  display:flex;
+  gap:1px;
+  background:var(--line);
+}
+.screen{
+  flex:1;
+  background:var(--card);
+  padding:16px 18px;
+  min-height:120px;
+}
+.screen .stag{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--text-mute);
+  margin-bottom:8px;
+}
+.screen p{
+  margin:0;
+  font-size:13px;
+  color:var(--text);
+  line-height:1.55;
+}
+.scard-cta{
+  padding:14px 22px;
+  background:var(--accent-soft);
+  font-size:12.5px;
+  color:var(--chip-text);
+  font-weight:600;
+}
+.sdesign{
+  padding:16px 22px;
+  border-top:1px dashed var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.sdesign p{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.55;
+  color:var(--text-mute);
+}
+.sdesign p strong{
+  color:var(--ink);
+  font-weight:600;
+}
+.sdesign .swatch-row{
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+.sdesign .dot{
+  width:11px;
+  height:11px;
+  border-radius:3px;
+  border:1px solid var(--line);
+  display:inline-block;
+}
+
+/* ---- Sources ---- */
+.src-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:18px;
+}
+.src-list a{
+  font-size:13.5px;
+  text-decoration:none;
+  color:var(--teal);
+}
+.src-list a:hover{text-decoration:underline;}
+
+@media (max-width: 900px){
+  .layout{flex-direction:column;}
+  nav.rail{
+    position:static;
+    height:auto;
+    width:auto;
+    flex-direction:row;
+    overflow-x:auto;
+    border-right:none;
+    border-bottom:1px solid var(--line);
+  }
+  .rail-links{flex-direction:row;}
+  .rail-foot{display:none;}
+  main{padding:32px 20px 80px;}
+  .facts-grid{grid-template-columns:1fr 1fr;}
+  .brand-notes{grid-template-columns:1fr;}
+  .cycle{flex-direction:column;}
+  .cycle-step{border-right:none; border-bottom:1px solid var(--line);}
+  .cycle-arrow{display:none;}
+  .story-grid{grid-template-columns:1fr;}
+  .screens{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="rail">
+  <div class="rail-brand">
+    <span class="mono">ТЗ · контент-план</span>
+    <strong>Студия тюнинга 1371</strong>
+  </div>
+  <div class="rail-links">
+    <a href="#company"><span class="num">01</span>Компания</a>
+    <a href="#brandbook"><span class="num">02</span>Мини-брендбук</a>
+    <a href="#cycle"><span class="num">03</span>Логика цикла</a>
+    <a href="#news"><span class="num">04</span>Новости</a>
+    <a href="#stories"><span class="num">05</span>Сторис</a>
+    <a href="#sources"><span class="num">06</span>Источники</a>
+  </div>
+  <div class="rail-foot mono">tuningstudio1371.ru<br>Калуга · с 2015 года</div>
+</nav>
+
+<main>
+
+  <section class="hero">
+    <span class="eyebrow">Контент-ТЗ · новости + сторис</span>
+    <h1>Студия тюнинга 1371</h1>
+    <p class="sub">Оклейка кузова, детейлинг и защита автомобиля в Калуге. ТЗ на 4 текста-новости с обложками и 4 сторис для карточки компании на Яндекс Картах.</p>
+    <div class="hero-meta">
+      <div><strong>4 темы</strong>новости + обложка</div>
+      <div><strong>4 темы</strong>сторис для Я.Карт</div>
+      <div><strong>1 цикл</strong>единая сквозная логика</div>
+    </div>
+  </section>
+
+  <section id="company">
+    <span class="eyebrow">01 — Компания</span>
+    <h2>Факты о компании</h2>
+    <p class="section-lede">Данные с официального сайта tuningstudio1371.ru — основа для всех текстов и SEO-ключей ниже.</p>
+    <div class="facts-grid">
+      <div class="fact"><div class="k">Ниша</div><div class="v">Тюнинг-студия: оклейка кузова, детейлинг, шумоизоляция</div></div>
+      <div class="fact"><div class="k">Город</div><div class="v">Калуга, ул. Кирпичный завод МПС, 4, бокс 20-21</div></div>
+      <div class="fact"><div class="k">На рынке</div><div class="v">С 2015 года</div></div>
+      <div class="fact"><div class="k">Объём работ</div><div class="v">Более 10 000 выполненных проектов</div></div>
+      <div class="fact"><div class="k">Гарантия</div><div class="v">От 1 года на выполненные работы</div></div>
+      <div class="fact"><div class="k">Отчётность</div><div class="v">Фото- и видеоотчёт по каждому заказу</div></div>
+      <div class="fact"><div class="k">Материалы</div><div class="v">Премиум-класса, зарубежные производители</div></div>
+      <div class="fact"><div class="k">График</div><div class="v">Ежедневно, 10:00–21:00</div></div>
+      <div class="fact"><div class="k">Текущая акция</div><div class="v accent">-5% на оклейку кузова</div></div>
+      <div class="fact"><div class="k">Телефон</div><div class="v">+7 (999) 229-02-68</div></div>
+      <div class="fact"><div class="k">Telegram</div><div class="v">@Tuning_1371</div></div>
+      <div class="fact"><div class="k">Цены от</div><div class="v">5 000 ₽ (тонировка) — 170 000 ₽ (полная защита кузова)</div></div>
+    </div>
+  </section>
+
+  <section id="brandbook">
+    <span class="eyebrow">02 — Мини-брендбук</span>
+    <h2>Визуальное направление</h2>
+    <p class="section-lede">Фирменная палитра сайта — чёрный фон и насыщенный красный акцент (логотип, кнопки, акцентные плашки на фото кузова), белый текст. Ниже — направление для соцсетей на основе этой палитры.</p>
+    <span class="brand-flag">● на основе визуала сайта, не полный аудит гайдлайнов</span>
+
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#15171A"></div><div class="name">Графит</div><div class="hex">#15171A</div></div>
+      <div class="swatch"><div class="chip" style="background:#3B4147"></div><div class="name">Металлик</div><div class="hex">#3B4147</div></div>
+      <div class="swatch"><div class="chip" style="background:#C8262B"></div><div class="name">Красный (акцент бренда)</div><div class="hex">#C8262B</div></div>
+      <div class="swatch"><div class="chip" style="background:#FFFFFF; border:1px solid #ddd"></div><div class="name">Белый</div><div class="hex">#FFFFFF</div></div>
+    </div>
+
+    <div class="brand-notes">
+      <div class="brand-note">
+        <div class="t">Типографика</div>
+        <ul>
+          <li>Заголовки — гротеск с прямыми, техничными линиями</li>
+          <li>Текст — нейтральный гротеск, высокая читаемость</li>
+          <li>Цифры и характеристики (цены, гарантия, сроки) — моноширинный шрифт, как в спецификации</li>
+        </ul>
+      </div>
+      <div class="brand-note">
+        <div class="t">Фотостиль</div>
+        <ul>
+          <li>Тёмный студийный фон, направленный боковой свет</li>
+          <li>Крупный план бликов на кузове и плёнке</li>
+          <li>До / после в одном кадре при показе результата</li>
+          <li>Процесс — руки мастера, инструмент, этап работы</li>
+        </ul>
+      </div>
+      <div class="brand-note">
+        <div class="t">Графика</div>
+        <ul>
+          <li>Тонкие диагональные линии-акценты — ощущение динамики</li>
+          <li>Моно-иконки для материалов и услуг</li>
+          <li>Скобки/рамки как элемент — отсылка к спецификации</li>
+        </ul>
+      </div>
+      <div class="brand-note">
+        <div class="t">Ключевой акцент</div>
+        <ul>
+          <li>Красный — единственный яркий цвет на сайте: логотип, кнопки CTA, акцентные плашки и диагональные полосы на фото кузова</li>
+          <li>Использовать точечно — как акцент на CTA/цифрах, не заливать им весь макет</li>
+        </ul>
+      </div>
+      <div class="brand-note">
+        <div class="t">Тон коммуникации</div>
+        <ul>
+          <li>Спокойный, экспертный, фактологический</li>
+          <li>Без превосходных степеней («лучшие», «топовые», «премиальные» как самооценка)</li>
+          <li>Аргументация — через цифры, гарантию и процесс, а не эпитеты</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="cycle">
+    <span class="eyebrow">03 — Логика цикла</span>
+    <h2>Единая последовательность</h2>
+    <p class="section-lede">Темы новостей и сторис зеркалят одну и ту же логику — от знакомства к деталям работы студии, без повторов и хаотичных скачков.</p>
+    <div class="cycle">
+      <div class="cycle-step">
+        <div class="n">01</div>
+        <h3>Знакомство</h3>
+        <p>Кто такая студия, с какого года на рынке, объём выполненных работ и гарантия.</p>
+        <div class="cycle-arrow">→</div>
+      </div>
+      <div class="cycle-step">
+        <div class="n">02</div>
+        <h3>Процесс</h3>
+        <p>Как устроена работа: диагностика, подбор материала, нанесение, контроль качества.</p>
+        <div class="cycle-arrow">→</div>
+      </div>
+      <div class="cycle-step">
+        <div class="n">03</div>
+        <h3>Материалы</h3>
+        <p>Чем именно защищают кузов: плёнки, керамика — из чего складывается результат.</p>
+        <div class="cycle-arrow">→</div>
+      </div>
+      <div class="cycle-step">
+        <div class="n">04</div>
+        <h3>Сервис</h3>
+        <p>Полнота услуг студии и повод обратиться прямо сейчас — акция и контакты.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="news">
+    <span class="eyebrow">04 — Новости</span>
+    <h2>4 темы + обложка</h2>
+    <p class="section-lede">SEO-тексты для карточки компании на Яндекс Картах. Каждая тема — отдельный этап цикла.</p>
+
+    <div class="card-list">
+
+      <div class="tcard">
+        <div class="tcard-head">
+          <h3>1. Студия тюнинга 1371: 10 лет на рынке Калуги и больше 10 000 проектов</h3>
+          <span class="tag">Имиджевый</span>
+        </div>
+        <p class="why">Открывающая публикация цикла — задаёт доверие через факты о стаже и объёме работ, до перехода к деталям процесса и материалов.</p>
+        <div class="block-label">Тезисы для копирайтера</div>
+        <ul class="thesis">
+          <li>Работает с 2015 года, команда специализируется на защите кузова и детейлинге</li>
+          <li>Выполнено более 10 000 проектов</li>
+          <li>Гарантия на все виды работ — от 1 года</li>
+          <li>На каждый заказ клиент получает фото- и видеоотчёт</li>
+          <li>Адрес: Калуга, ул. Кирпичный завод МПС, 4, бокс 20-21; работают ежедневно с 10:00 до 21:00</li>
+          <li>Тон — без превосходных степеней, через факты и цифры</li>
+        </ul>
+        <div class="tcard-foot">
+          <div class="foot-block">
+            <div class="block-label">SEO-ключи</div>
+            <div class="chips">
+              <span class="chip">студия тюнинга калуга</span>
+              <span class="chip">детейлинг авто калуга</span>
+              <span class="chip">оклейка авто калуга</span>
+              <span class="chip">тюнинг 1371</span>
+            </div>
+          </div>
+          <div class="foot-block">
+            <div class="block-label">CTA</div>
+            <div class="cta-text">Записаться на консультацию в Telegram или по телефону</div>
+          </div>
+        </div>
+        <div class="block-label">ТЗ на обложку</div>
+        <p class="cover-brief">Тёмный студийный фон, фрагмент кузова автомобиля с бликом света, логотип студии, цифры «с 2015 года» и «10 000+ проектов» моноширинным шрифтом.</p>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard-head">
+          <h3>2. Как проходит оклейка кузова: этапы работы студии</h3>
+          <span class="tag">Экспертный</span>
+        </div>
+        <p class="why">Раскрывает процесс изнутри — снимает тревогу «доверить авто незнакомой студии» и логично продолжает тему знакомства.</p>
+        <div class="block-label">Тезисы для копирайтера</div>
+        <ul class="thesis">
+          <li>Перед началом работ — диагностика кузова и консультация по выбору материала</li>
+          <li>Каждый этап фиксируется фото- и видеоотчётом для клиента</li>
+          <li>В работе используются материалы зарубежных премиум-производителей</li>
+          <li>После нанесения — контроль качества</li>
+          <li>Гарантия на результат — от 1 года</li>
+        </ul>
+        <div class="tcard-foot">
+          <div class="foot-block">
+            <div class="block-label">SEO-ключи</div>
+            <div class="chips">
+              <span class="chip">этапы оклейки авто плёнкой</span>
+              <span class="chip">бронеплёнка калуга</span>
+              <span class="chip">оклейка кузова процесс</span>
+              <span class="chip">детейлинг студия калуга</span>
+            </div>
+          </div>
+          <div class="foot-block">
+            <div class="block-label">CTA</div>
+            <div class="cta-text">Уточнить этапы и сроки работ у мастера</div>
+          </div>
+        </div>
+        <div class="block-label">ТЗ на обложку</div>
+        <p class="cover-brief">Крупный план процесса нанесения плёнки (руки мастера, ракель), рядом — моно-графика этапов «01 → 02 → 03» на тёмном фоне.</p>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard-head">
+          <h3>3. Бронеплёнка, винил, керамика: чем в студии защищают кузов</h3>
+          <span class="tag">Экспертный / продающий</span>
+        </div>
+        <p class="why">Конкретизирует материалы и услуги, помогает клиенту выбрать вариант защиты — естественное продолжение темы процесса.</p>
+        <div class="block-label">Тезисы для копирайтера</div>
+        <ul class="thesis">
+          <li>Три направления защиты кузова: бронеплёнка, виниловая плёнка, керамическое покрытие</li>
+          <li>Материалы — премиум-класса, зарубежные производители</li>
+          <li>Керамическое покрытие защищает от царапин и УФ-излучения</li>
+          <li>Комплексная защита бронеплёнкой — от 55 000 ₽, полная — от 170 000 ₽</li>
+          <li>Керамическое покрытие — от 15 000 ₽</li>
+          <li>Полировка кузова — от 16 000 ₽, полировка фар — от 7 000 ₽</li>
+        </ul>
+        <div class="tcard-foot">
+          <div class="foot-block">
+            <div class="block-label">SEO-ключи</div>
+            <div class="chips">
+              <span class="chip">бронеплёнка для авто калуга</span>
+              <span class="chip">керамическое покрытие авто</span>
+              <span class="chip">виниловая плёнка на авто</span>
+              <span class="chip">полировка кузова калуга</span>
+            </div>
+          </div>
+          <div class="foot-block">
+            <div class="block-label">CTA</div>
+            <div class="cta-text">Подобрать материал под задачу — написать в Telegram</div>
+          </div>
+        </div>
+        <div class="block-label">ТЗ на обложку</div>
+        <p class="cover-brief">Макро-текстура плёнки или керамики с бликом, три моно-иконки материалов внизу кадра, подпись с ценами от.</p>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard-head">
+          <h3>4. Полный комплекс детейлинга: от шумоизоляции до «звёздного неба»</h3>
+          <span class="tag">Продающий</span>
+        </div>
+        <p class="why">Закрывает цикл — показывает полноту сервиса за пределами оклейки кузова и подталкивает к обращению через актуальную акцию.</p>
+        <div class="block-label">Тезисы для копирайтера</div>
+        <ul class="thesis">
+          <li>Шумоизоляция салона — от 58 000 ₽</li>
+          <li>Тонировка стёкол — от 5 000 ₽</li>
+          <li>Потолок «звёздное небо» в стиле Rolls-Royce — от 75 000 ₽</li>
+          <li>Замена лобового стекла</li>
+          <li>Действует скидка 5% на оклейку кузова (срок акции уточнить у студии)</li>
+          <li>На все виды работ — гарантия от 1 года и фото-видео отчёт</li>
+        </ul>
+        <div class="tcard-foot">
+          <div class="foot-block">
+            <div class="block-label">SEO-ключи</div>
+            <div class="chips">
+              <span class="chip">шумоизоляция авто калуга</span>
+              <span class="chip">тонировка авто калуга</span>
+              <span class="chip">звёздное небо в машину</span>
+              <span class="chip">тюнинг студия 1371 калуга</span>
+            </div>
+          </div>
+          <div class="foot-block">
+            <div class="block-label">CTA</div>
+            <div class="cta-text">Записаться на услугу — скидка 5% на оклейку кузова</div>
+          </div>
+        </div>
+        <div class="block-label">ТЗ на обложку</div>
+        <p class="cover-brief">Коллаж из трёх мини-кадров услуг (шумоизоляция / тонировка / потолок) на тёмном фоне, акцентная плашка «-5%» фирменным красным цветом.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="stories">
+    <span class="eyebrow">05 — Сторис</span>
+    <h2>4 темы для сторис</h2>
+    <p class="section-lede">Сторис для карточки компании на Яндекс Картах. Только сухие факты, без развёрнутого текста.</p>
+
+    <div class="story-grid">
+
+      <div class="scard">
+        <div class="scard-head"><span class="n">01</span><h3>Знакомство</h3></div>
+        <div class="screens">
+          <div class="screen"><div class="stag">Обложка</div><p>«10 лет в тюнинге» — логотип на тёмном фоне</p></div>
+          <div class="screen"><div class="stag">Слайд</div><p>С 2015 года · 10 000+ проектов · гарантия от 1 года · фото-видео отчёт каждому клиенту</p></div>
+        </div>
+        <div class="sdesign">
+          <p><strong>Макет:</strong> логотип крупно по центру на обложке, на слайде — цифры блоками сверху вниз (год · проекты · гарантия · отчёт)</p>
+          <p class="swatch-row"><strong>Цвета:</strong> <span class="dot" style="background:#15171A"></span>чёрный фон, <span class="dot" style="background:#FFFFFF;border-color:#ccc"></span>белый текст, <span class="dot" style="background:#C8262B"></span>красный — только на цифре «10 лет»</p>
+          <p><strong>Фото:</strong> логотип студии крупным планом на капоте / общий кадр ряда готовых авто в боксе</p>
+        </div>
+        <div class="scard-cta">CTA: написать в Telegram @Tuning_1371</div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-head"><span class="n">02</span><h3>Процесс</h3></div>
+        <div class="screens">
+          <div class="screen"><div class="stag">Обложка</div><p>«Как проходит оклейка авто»</p></div>
+          <div class="screen"><div class="stag">Слайд</div><p>Диагностика → подбор материала → нанесение → фото-видео фиксация → контроль качества</p></div>
+        </div>
+        <div class="sdesign">
+          <p><strong>Макет:</strong> вертикальная цепочка из 5 шагов с нумерацией, короткая подпись под каждым номером</p>
+          <p class="swatch-row"><strong>Цвета:</strong> <span class="dot" style="background:#15171A"></span>чёрный фон, <span class="dot" style="background:#FFFFFF;border-color:#ccc"></span>белый текст, <span class="dot" style="background:#C8262B"></span>красный — номера этапов и стрелки-разделители</p>
+          <p><strong>Фото:</strong> крупный план процесса нанесения плёнки (руки мастера, ракель) или мастер за работой в боксе</p>
+        </div>
+        <div class="scard-cta">CTA: записаться на диагностику</div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-head"><span class="n">03</span><h3>Материалы</h3></div>
+        <div class="screens">
+          <div class="screen"><div class="stag">Обложка</div><p>«Чем защищаем кузов»</p></div>
+          <div class="screen"><div class="stag">Слайд</div><p>Бронеплёнка · винил · керамика — материалы премиум-брендов. Керамика защищает от царапин и УФ</p></div>
+        </div>
+        <div class="sdesign">
+          <p><strong>Макет:</strong> три компактные карточки-материала в столбик, тонкая разделительная линия между ними</p>
+          <p class="swatch-row"><strong>Цвета:</strong> <span class="dot" style="background:#15171A"></span>чёрный фон, <span class="dot" style="background:#FFFFFF;border-color:#ccc"></span>белый текст, <span class="dot" style="background:#C8262B"></span>красный — разделительные линии карточек</p>
+          <p><strong>Фото:</strong> макро-кадр текстуры плёнки или керамики с бликом света на кузове</p>
+        </div>
+        <div class="scard-cta">CTA: написать в Telegram — подобрать материал</div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-head"><span class="n">04</span><h3>Услуги + акция</h3></div>
+        <div class="screens">
+          <div class="screen"><div class="stag">Обложка</div><p>«-5% на оклейку кузова»</p></div>
+          <div class="screen"><div class="stag">Слайд</div><p>Шумоизоляция от 58 000 ₽ · тонировка от 5 000 ₽ · звёздное небо от 75 000 ₽ · гарантия от 1 года</p></div>
+        </div>
+        <div class="sdesign">
+          <p><strong>Макет:</strong> крупная плашка «-5%» вверху обложки, на слайде — список услуг с ценами в столбик</p>
+          <p class="swatch-row"><strong>Цвета:</strong> <span class="dot" style="background:#15171A"></span>чёрный фон, <span class="dot" style="background:#C8262B"></span>красный — доминирует на плашке скидки, <span class="dot" style="background:#FFFFFF;border-color:#ccc"></span>белый — список услуг и цены</p>
+          <p><strong>Фото:</strong> коллаж из 3 мини-кадров услуг (шумоизоляция / тонировка / потолок) либо один кадр готового авто с ярким бликом</p>
+        </div>
+        <div class="scard-cta">CTA: записаться по телефону +7 (999) 229-02-68</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="sources">
+    <span class="eyebrow">06 — Источники</span>
+    <h2>Ссылки</h2>
+    <div class="src-list">
+      <a href="https://tuningstudio1371.ru/" target="_blank" rel="noopener">tuningstudio1371.ru</a>
+      <a href="https://t.me/Tuning_1371" target="_blank" rel="noopener">Telegram — @Tuning_1371</a>
+    </div>
+  </section>
+
+</main>
+</div>
+</body>
+</html>
